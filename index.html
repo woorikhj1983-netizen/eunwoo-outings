@@ -363,6 +363,13 @@
   .backup-box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
   .backup-box h3{font-size:13.5px;font-weight:800;margin-bottom:4px}
   .backup-box p{font-size:12.5px;color:var(--muted);line-height:1.6;margin-bottom:10px}
+  .backup-box.csv-box{
+    border-color:color-mix(in srgb,var(--green) 30%,var(--line));
+    background:linear-gradient(135deg,var(--green-soft),var(--card));
+  }
+  .backup-box.csv-box h3{font-size:14px}
+  .btn.csv{background:var(--green);color:#fff;box-shadow:0 6px 16px rgba(62,158,110,.3)}
+  .csv-hint{font-size:11.5px;color:var(--muted);text-align:center;margin-top:8px;line-height:1.5}
   .file-drop{
     display:flex;align-items:center;justify-content:center;gap:8px;
     border:1.5px dashed var(--line);border-radius:14px;padding:16px;
@@ -513,6 +520,15 @@
       </button>
     </div>
     <div class="sheet-body">
+      <div class="backup-box csv-box">
+        <h3>📊 엑셀(CSV)로 다운받기</h3>
+        <p>다녀온 곳·가볼 곳·가족여행을 한 표로 정리해 내려받아요. 엑셀에서 열어도 한글이 깨지지 않게 저장돼요.</p>
+        <button type="button" class="btn csv block" id="csvExportBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+          📊 엑셀(CSV)로 다운받기
+        </button>
+        <div class="csv-hint">엑셀·구글 스프레드시트에서 바로 열려요</div>
+      </div>
       <div class="backup-box">
         <h3>백업 내보내기</h3>
         <p>지금까지의 모든 기록을 JSON 파일로 저장해요. 파일은 폰의 다운로드 폴더에 저장되니 다른 기기에서도 그대로 불러올 수 있어요.</p>
@@ -883,6 +899,17 @@
     return list.slice().sort((a, b) => b.createdAt - a.createdAt);
   }
 
+  function sortTrips(list) {
+    return list.slice().sort((a, b) => {
+      const rank = (t) => (t.status === "다녀옴" ? 2 : 1);
+      if (rank(a) !== rank(b)) return rank(a) - rank(b);
+      const ad = a.startDate || "9999-99-99";
+      const bd = b.startDate || "9999-99-99";
+      if (a.status === "다녀옴") return bd.localeCompare(ad);
+      return ad.localeCompare(bd);
+    });
+  }
+
   function applyFilters(list, cat, quick) {
     return list.filter((o) => {
       if (cat && cat !== "전체" && o.category !== cat) return false;
@@ -1069,14 +1096,7 @@
   }
 
   function renderTrips() {
-    const trips = state.trips.slice().sort((a, b) => {
-      const rank = (t) => (t.status === "다녀옴" ? 2 : 1);
-      if (rank(a) !== rank(b)) return rank(a) - rank(b);
-      const ad = a.startDate || "9999-99-99";
-      const bd = b.startDate || "9999-99-99";
-      if (a.status === "다녀옴") return bd.localeCompare(ad);
-      return ad.localeCompare(bd);
-    });
+    const trips = sortTrips(state.trips);
 
     $("#statTripCount").innerHTML = trips.length + "<small>개</small>";
 
@@ -1516,6 +1536,107 @@
     reader.readAsText(file, "utf-8");
   }
 
+  /* ============================== 엑셀(CSV) 내보내기 ============================== */
+  // 엑셀이 한글을 깨뜨리지 않게 UTF-8 BOM을 붙여 저장한다.
+  const CSV_HEADERS = ["구분", "이름", "분류/상태", "방문일/일정", "비용(원)", "이용방식/숙소", "은우반응/별점", "메모", "링크"];
+
+  function csvCell(value) {
+    const raw = value == null ? "" : String(value);
+    // 쉼표·따옴표·줄바꿈이 들어간 칸만 따옴표로 감싸고, 안쪽 따옴표는 두 번씩 쓴다.
+    if (/[",\r\n]/.test(raw)) return '"' + raw.replace(/"/g, '""') + '"';
+    return raw;
+  }
+
+  function csvLine(cells) {
+    return cells.map(csvCell).join(",");
+  }
+
+  function starText(rating) {
+    const r = Math.max(0, Math.min(5, Math.round(Number(rating) || 0)));
+    if (!r) return "";
+    return "★".repeat(r) + "☆".repeat(5 - r);
+  }
+
+  function reactionText(o) {
+    const stars = starText(o.rating);
+    if (o.reaction && stars) return o.reaction + " (" + stars + ")";
+    return o.reaction || stars;
+  }
+
+  function outingMemoText(o) {
+    const parts = [];
+    if (o.costNote) parts.push("비용: " + o.costNote);
+    if (o.memo) parts.push(o.memo);
+    return parts.join(" · ");
+  }
+
+  function tripScheduleText(t) {
+    if (t.startDate && t.endDate) return t.startDate + " ~ " + t.endDate;
+    if (t.startDate) return t.startDate + " 출발";
+    if (t.endDate) return t.endDate + " 도착";
+    return "날짜 미정";
+  }
+
+  function tripPackingText(t) {
+    const total = t.packing.length;
+    const done = t.packing.filter((p) => p.checked).map((p) => p.label);
+    const todo = t.packing.filter((p) => !p.checked).map((p) => p.label);
+    let text = "준비물 " + done.length + "/" + total + " 완료";
+    if (done.length) text += " (챙김: " + done.join(", ") + ")";
+    if (todo.length) text += " (남음: " + todo.join(", ") + ")";
+    return text;
+  }
+
+  function tripMemoText(t) {
+    const parts = [];
+    if (t.memo) parts.push(t.memo);
+    if (Number(t.budget) > 0) parts.push("예산: " + formatWon(t.budget) + "원");
+    parts.push(tripPackingText(t));
+    return parts.join(" · ");
+  }
+
+  function buildCsv() {
+    const rows = [csvLine(CSV_HEADERS)];
+    sortVisited(outingsBy("visited")).forEach((o) => {
+      rows.push(csvLine(["다녀온 곳", o.name, o.category, o.date, o.cost, o.access, reactionText(o), outingMemoText(o), o.bookingUrl]));
+    });
+    sortWish(outingsBy("wish")).forEach((o) => {
+      rows.push(csvLine(["가볼 곳", o.name, o.category, o.date, o.cost, o.access, reactionText(o), outingMemoText(o), o.bookingUrl]));
+    });
+    sortTrips(state.trips).forEach((t) => {
+      rows.push(csvLine([
+        "가족여행",
+        t.title || "이름 없는 여행",
+        t.status,
+        tripScheduleText(t),
+        t.cost,
+        t.accommodation,
+        "",
+        tripMemoText(t),
+        t.bookingUrl
+      ]));
+    });
+    return rows.join("\r\n") + "\r\n";
+  }
+
+  function exportCsv() {
+    if (!state.outings.length && !state.trips.length) {
+      toast("내보낼 기록이 없어요");
+      return;
+    }
+    const csv = "\uFEFF" + buildCsv();
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "은우_나들이_가족여행_기록_" + todayISO() + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    toast("엑셀(CSV) 파일을 내려받았어요");
+  }
+
   /* ============================== 이벤트 ============================== */
   function bindEvents() {
     $$(".tab").forEach((btn) => {
@@ -1526,6 +1647,7 @@
     $("#backupBtn").addEventListener("click", () => openOverlay($("#backupOverlay")));
     $("#backupClose").addEventListener("click", () => closeOverlay($("#backupOverlay")));
     $("#exportBtn").addEventListener("click", exportBackup);
+    $("#csvExportBtn").addEventListener("click", exportCsv);
     $("#importFile").addEventListener("change", (e) => {
       const file = e.target.files && e.target.files[0];
       importBackup(file);
@@ -1728,6 +1850,7 @@
     get state() { return state; },
     render: render,
     switchTab: switchTab,
+    buildCsv: buildCsv,
     STORAGE_KEY: STORAGE_KEY
   };
 })();
