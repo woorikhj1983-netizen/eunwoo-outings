@@ -1534,13 +1534,6 @@
     return d.getFullYear() + "년 " + (d.getMonth() + 1) + "월 " + d.getDate() + "일 (" + days[d.getDay()] + ")";
   }
 
-  function formatMonthDay(iso) {
-    if (!iso) return "";
-    const p = iso.split("-");
-    if (p.length !== 3) return iso;
-    return Number(p[1]) + "월 " + Number(p[2]) + "일";
-  }
-
   // 카드·시트에서 여러 방문일을 한 줄로 보여 줄 때 쓰는 짧은 형식 (2026.10.03)
   function formatDateDots(iso) {
     if (!iso) return "";
@@ -1812,9 +1805,9 @@
 
     let dateText = "날짜 미정";
     if (t.startDate && t.endDate) {
-      dateText = formatMonthDay(t.startDate) + " – " + formatMonthDay(t.endDate) + " · " + (daysBetween(t.startDate.split("-").map(Number), t.endDate.split("-").map(Number)) + 1) + "일";
+      dateText = formatDateDots(t.startDate) + " ~ " + formatDateDots(t.endDate) + " · " + (daysBetween(t.startDate.split("-").map(Number), t.endDate.split("-").map(Number)) + 1) + "일";
     } else if (t.startDate) {
-      dateText = formatMonthDay(t.startDate) + " 출발";
+      dateText = formatDateDots(t.startDate) + " 출발";
     }
 
     const budget = Number(t.budget) || 0;
@@ -2672,9 +2665,9 @@
   const previewBody = $("#previewBody");
 
   function tripDateShort(t) {
-    if (t.startDate && t.endDate) return formatMonthDay(t.startDate) + " – " + formatMonthDay(t.endDate);
-    if (t.startDate) return formatMonthDay(t.startDate) + " 출발";
-    if (t.endDate) return formatMonthDay(t.endDate) + " 도착";
+    if (t.startDate && t.endDate) return formatDateDots(t.startDate) + " ~ " + formatDateDots(t.endDate);
+    if (t.startDate) return formatDateDots(t.startDate) + " 출발";
+    if (t.endDate) return formatDateDots(t.endDate) + " 도착";
     return "날짜 미정";
   }
 
