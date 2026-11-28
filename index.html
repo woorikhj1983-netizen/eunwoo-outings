@@ -192,6 +192,19 @@
   }
   .meta .m svg{width:12px;height:12px;opacity:.7}
   .meta .m.alert{color:var(--brand-ink);background:var(--brand-soft)}
+  .meta .m.dates{font-variant-numeric:tabular-nums}
+  .date-chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:12px}
+  .date-chips[hidden]{display:none}
+  .date-chip{
+    display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;
+    font-variant-numeric:tabular-nums;color:var(--ink-soft);
+    background:var(--bg-alt);border:1px solid var(--line);border-radius:999px;padding:5px 6px 5px 10px;
+  }
+  .date-chip .x{
+    width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+    font-size:10px;font-weight:800;line-height:1;color:var(--muted);background:#fff;border:1px solid var(--line);
+  }
+  .date-chip .x:active{transform:scale(.92)}
   .memo{font-size:13px;color:var(--ink-soft);margin-top:10px;line-height:1.55;word-break:keep-all}
   .card-foot{
     display:flex;align-items:center;gap:8px;flex-wrap:wrap;
@@ -668,6 +681,7 @@
     <div class="sheet-head"><h2 id="dateTitle">방문일 정하기</h2></div>
     <div class="sheet-body">
       <p id="dateText" style="font-size:13px;color:var(--muted);margin-bottom:12px"></p>
+      <div class="date-chips" id="dateChips" hidden></div>
       <div class="field">
         <label for="dateInput">방문일</label>
         <input type="date" id="dateInput" class="input">
@@ -1379,6 +1393,17 @@
       createdAt: Number(o.createdAt) || Date.now(),
       updatedAt: Number(o.updatedAt) || Date.now()
     };
+    // 방문일은 여러 날을 쌓을 수 있다: date는 가장 최근 방문일, extraDates는 나머지 날짜.
+    const dates = [];
+    const addDate = (v) => {
+      if (typeof v !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
+      if (dates.indexOf(v) < 0) dates.push(v);
+    };
+    addDate(out.date);
+    if (Array.isArray(o.extraDates)) o.extraDates.forEach(addDate);
+    dates.sort();
+    out.date = dates.length ? dates[dates.length - 1] : "";
+    out.extraDates = dates.filter((d) => d !== out.date);
     return out;
   }
 
@@ -1516,6 +1541,14 @@
     return Number(p[1]) + "월 " + Number(p[2]) + "일";
   }
 
+  // 카드·시트에서 여러 방문일을 한 줄로 보여 줄 때 쓰는 짧은 형식 (2026.10.03)
+  function formatDateDots(iso) {
+    if (!iso) return "";
+    const p = String(iso).split("-");
+    if (p.length !== 3) return String(iso);
+    return p[0] + "." + p[1] + "." + p[2];
+  }
+
   function daysBetween(a, b) {
     const ms = 86400000;
     const da = new Date(a[0], a[1] - 1, a[2]).getTime();
@@ -1569,6 +1602,57 @@
 
   function save() {
     persist(state);
+  }
+
+  /* ============================== 방문일 (다회 방문) ============================== */
+  // 기록된 방문일을 오래된 날부터 차례대로 돌려준다. (o.date + o.extraDates, 중복 제거)
+  function outingDates(o) {
+    const dates = [];
+    const add = (v) => {
+      if (typeof v !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
+      if (dates.indexOf(v) < 0) dates.push(v);
+    };
+    if (o) {
+      add(o.date);
+      if (Array.isArray(o.extraDates)) o.extraDates.forEach(add);
+    }
+    dates.sort();
+    return dates;
+  }
+
+  // 방문일 하나를 더한다. 이미 있으면 날짜만 정리되고, 가장 최근 날짜가 o.date가 된다.
+  function setOutingDate(o, iso) {
+    const dates = outingDates(o);
+    if (typeof iso === "string" && /^\d{4}-\d{2}-\d{2}$/.test(iso) && dates.indexOf(iso) < 0) dates.push(iso);
+    dates.sort();
+    o.date = dates.length ? dates[dates.length - 1] : "";
+    o.extraDates = dates.filter((d) => d !== o.date);
+    o.updatedAt = Date.now();
+    return o.date;
+  }
+
+  // 방문일 하나만 지운다. 남은 날짜가 없으면 방문일 미기록 상태로 돌아간다.
+  function removeOutingDate(o, iso) {
+    const rest = outingDates(o).filter((d) => d !== iso);
+    o.date = rest.length ? rest[rest.length - 1] : "";
+    o.extraDates = rest.filter((d) => d !== o.date);
+    o.updatedAt = Date.now();
+  }
+
+  function outingDatesLabel(o, sep) {
+    return outingDates(o).map(formatDateDots).join(sep || " · ");
+  }
+
+  // 예약·홈페이지 링크가 비어 있으면 장소 이름으로 네이버 검색을 자동 연결한다.
+  function naverSearchUrl(name) {
+    const q = String(name || "").trim();
+    if (!q) return "";
+    return "https://m.search.naver.com/search.naver?query=" + encodeURIComponent(q + " 예약 홈페이지");
+  }
+
+  function outingLinkUrl(o) {
+    const direct = safeUrl(o && o.bookingUrl);
+    return direct || naverSearchUrl(o && o.name);
   }
 
   /* ============================== 필터 ============================== */
@@ -1630,9 +1714,10 @@
 
   function outingCard(o, kind) {
     const isWish = kind === "wish";
-    const url = safeUrl(o.bookingUrl);
+    const url = outingLinkUrl(o);
+    const dates = outingDates(o);
     const meta = [];
-    if (o.date) meta.push('<span class="m">' + ICONS.calendar + escapeHtml(formatDate(o.date)) + "</span>");
+    if (dates.length) meta.push('<span class="m dates">' + ICONS.calendar + escapeHtml(outingDatesLabel(o)) + "</span>");
     else if (!isWish) meta.push('<span class="m alert">방문일 미기록</span>');
     meta.push('<span class="m">' + ICONS.ticket + escapeHtml(moneyLabel(o.cost)) + "</span>");
     meta.push('<span class="m">' + escapeHtml(o.access) + "</span>");
@@ -1645,7 +1730,8 @@
     const actions = [];
     if (isWish) {
       actions.push('<button type="button" class="btn filled-green small" data-action="visit" data-id="' + o.id + '">' + ICONS.check + "다녀왔어요!</button>");
-    } else if (!o.date) {
+    } else {
+      // 방문일이 이미 기록돼 있어도 언제든 한 날을 더할 수 있게 버튼을 늘 보여 준다.
       actions.push('<button type="button" class="btn outline small" data-action="setdate" data-id="' + o.id + '">' + ICONS.calendar + "방문일 추가</button>");
     }
     if (url) {
@@ -1944,7 +2030,8 @@
           '<input class="input" id="f-cost" name="cost" type="number" inputmode="numeric" min="0" step="500" value="' + d.cost + '">' +
           '<div class="hint">0원이면 무료로 표시돼요</div></div>' +
         '<div class="field"><label for="f-date">방문일' + (d.status === "wish" ? " (아직 안 감)" : "") + "</label>" +
-          '<input class="input" id="f-date" name="date" type="date" value="' + escapeHtml(d.date) + '"></div>' +
+          '<input class="input" id="f-date" name="date" type="date" value="' + escapeHtml(d.date) + '">' +
+          (d.status === "wish" ? "" : '<div class="hint">여러 번 다녀왔다면 카드의 ‘방문일 추가’로 날짜를 더할 수 있어요</div>') + "</div>" +
       "</div>" +
       '<div class="field"><label for="f-costnote">비용 설명 (선택)</label>' +
         '<input class="input" id="f-costnote" name="costNote" type="text" maxlength="80" placeholder="예: 성인 인천시민 감면 2,000원" value="' + escapeHtml(d.costNote) + '"></div>' +
@@ -1953,7 +2040,8 @@
         [1, 2, 3, 4, 5].map((i) => '<button type="button" class="' + (i <= d.rating ? "on" : "") + '" data-rate="' + i + '" aria-label="' + i + '점">★</button>').join("") +
       "</div></div>" +
       '<div class="field"><label for="f-url">예약·홈페이지 링크 (선택)</label>' +
-        '<input class="input" id="f-url" name="bookingUrl" type="url" inputmode="url" placeholder="https://" value="' + escapeHtml(d.bookingUrl) + '"></div>' +
+        '<input class="input" id="f-url" name="bookingUrl" type="url" inputmode="url" placeholder="https://" value="' + escapeHtml(d.bookingUrl) + '">' +
+        '<div class="hint">비워 두면 장소 이름으로 예약·홈페이지 검색이 자동 연결돼요</div></div>' +
       '<div class="field"><label for="f-memo">메모</label>' +
         '<textarea class="textarea" id="f-memo" name="memo" maxlength="400" placeholder="주차, 수유실, 예약 팁 등을 적어 두세요">' + escapeHtml(d.memo) + "</textarea></div>"
     );
@@ -2135,15 +2223,44 @@
     const o = state.outings.find((x) => x.id === id);
     if (!o) return;
     dateTargetId = id;
-    dateMode = opts && opts.mode === "edit" ? "edit" : "visit";
+    dateMode = opts && opts.mode === "visit" ? "visit" : "adddate";
+    refreshDateSheet(o);
+    // 새로 고를 날짜는 오늘부터 시작한다 (이미 기록된 날짜는 칩으로 따로 보여 준다).
+    $("#dateInput").value = todayISO();
+    openOverlay(dateOverlay);
+  }
+
+  function renderDateChips(o) {
+    const host = $("#dateChips");
+    if (!host) return;
+    const dates = outingDates(o);
+    if (!dates.length) {
+      host.hidden = true;
+      host.innerHTML = "";
+      return;
+    }
+    host.hidden = false;
+    host.innerHTML = '<div class="chip-label" style="width:100%">기록된 방문일 ' + dates.length + '개</div>' +
+      dates.map((d) =>
+        '<span class="date-chip">' + escapeHtml(formatDateDots(d)) +
+          '<button type="button" class="x" data-remove-date="' + d + '" aria-label="' + escapeHtml(formatDate(d)) + ' 지우기">✕</button>' +
+        "</span>"
+      ).join("");
+  }
+
+  // 방문일 시트의 제목·안내·버튼 이름·칩을 지금 기록에 맞춰 다시 그립니다.
+  function refreshDateSheet(o) {
     const isVisit = dateMode === "visit";
-    $("#dateTitle").textContent = isVisit ? "다녀왔어요!" : "방문일 정하기";
+    const dates = outingDates(o);
+    const hasDates = dates.length > 0;
+    $("#dateTitle").textContent = isVisit ? "다녀왔어요!" : (hasDates ? "방문일 추가" : "방문일 정하기");
     $("#dateText").textContent = isVisit
       ? "‘" + o.name + "’을(를) 다녀온 날을 골라 주세요. 은우 발자국으로 옮겨 기록할게요."
-      : "‘" + o.name + "’의 방문일을 골라 주세요.";
-    $("#dateInput").value = o.date || todayISO();
-    $("#dateSave").textContent = isVisit ? "은우 발자국으로 옮기기" : "저장";
-    openOverlay(dateOverlay);
+      : (hasDates
+        ? "‘" + o.name + "’에 방문한 날을 더할 수 있어요. 이미 기록된 날은 지워지지 않아요."
+        : "‘" + o.name + "’의 방문일을 골라 주세요.");
+    $("#dateSave").textContent = isVisit ? "은우 발자국으로 옮기기" : (hasDates ? "추가하기" : "저장");
+    renderDateChips(o);
   }
 
   /* ============================== 데이터 동작 ============================== */
@@ -2151,8 +2268,7 @@
     const o = state.outings.find((x) => x.id === id);
     if (!o) return;
     o.status = "visited";
-    o.date = date || todayISO();
-    o.updatedAt = Date.now();
+    setOutingDate(o, date || todayISO());
     save();
     render();
     toast("은우 발자국에 남겼어요");
@@ -2333,10 +2449,10 @@
   function buildXlsxRows() {
     const rows = [];
     sortVisited(outingsBy("visited")).forEach((o) => {
-      rows.push(["은우 발자국", o.name, o.category, o.date, o.cost, o.access, reactionText(o), outingMemoText(o), linkCell(o.bookingUrl)]);
+      rows.push(["은우 발자국", o.name, o.category, outingDates(o).join(", "), o.cost, o.access, reactionText(o), outingMemoText(o), linkCell(o.bookingUrl)]);
     });
     sortWish(outingsBy("wish")).forEach((o) => {
-      rows.push(["찜한 나들이", o.name, o.category, o.date, o.cost, o.access, reactionText(o), outingMemoText(o), linkCell(o.bookingUrl)]);
+      rows.push(["찜한 나들이", o.name, o.category, outingDates(o).join(", "), o.cost, o.access, reactionText(o), outingMemoText(o), linkCell(o.bookingUrl)]);
     });
     sortTrips(state.trips).forEach((t) => {
       rows.push([
@@ -2448,7 +2564,7 @@
     const isWish = o.status === "wish";
     const lines = ["[" + (o.status === "wish" ? "찜한 나들이" : "은우 발자국") + "] " + o.name];
     if (o.category) lines.push("분류: " + o.category);
-    if (o.date) lines.push("방문일: " + formatDate(o.date));
+    if (outingDates(o).length) lines.push("방문일: " + outingDatesLabel(o));
     lines.push("비용: " + moneyLabel(o.cost));
     if (o.access) lines.push("이용방식: " + o.access);
     const react = reactionText(o);
@@ -2581,7 +2697,7 @@
     const visitedRows = visited.length
       ? visited.map((o) => {
           const sub = [];
-          if (o.date) sub.push(formatMonthDay(o.date));
+          if (outingDates(o).length) sub.push(outingDatesLabel(o));
           if (o.rating) sub.push(starText(o.rating));
           sub.push(moneyLabel(o.cost));
           return '<div class="prow"><span class="nm">' + escapeHtml(o.name) + "</span>" +
@@ -2649,7 +2765,7 @@
       lines.push("", "👣 은우 발자국");
       visited.forEach((o) => {
         const bits = [];
-        if (o.date) bits.push(formatMonthDay(o.date));
+        if (outingDates(o).length) bits.push(outingDatesLabel(o));
         bits.push(moneyLabel(o.cost));
         lines.push("· " + o.name + " (" + bits.join(" · ") + ")");
       });
@@ -2816,6 +2932,17 @@
 
     // 날짜
     $("#dateCancel").addEventListener("click", () => closeOverlay(dateOverlay));
+    dateOverlay.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-remove-date]");
+      if (!btn) return;
+      const o = state.outings.find((x) => x.id === dateTargetId);
+      if (!o) return;
+      removeOutingDate(o, btn.dataset.removeDate);
+      save();
+      render();
+      refreshDateSheet(o);
+      toast("방문일을 지웠어요");
+    });
     $("#dateSave").addEventListener("click", () => {
       const value = $("#dateInput").value;
       if (!value) {
@@ -2828,11 +2955,12 @@
       else {
         const o = state.outings.find((x) => x.id === id);
         if (o) {
-          o.date = value;
-          o.updatedAt = Date.now();
+          const before = outingDates(o).length;
+          setOutingDate(o, value);
           save();
           render();
-          toast("방문일을 저장했어요");
+          const after = outingDates(o).length;
+          toast(!before ? "방문일을 저장했어요" : (after > before ? "방문일을 추가했어요" : "새 날짜가 없어 기존 방문일을 그대로 뒀어요"));
         }
       }
     });
@@ -2921,6 +3049,9 @@
     previewHtml: previewHtml,
     tripShareText: tripShareText,
     overviewText: overviewText,
+    outingDates: outingDates,
+    outingLinkUrl: outingLinkUrl,
+    setOutingDate: setOutingDate,
     STORAGE_KEY: STORAGE_KEY
   };
 })();
