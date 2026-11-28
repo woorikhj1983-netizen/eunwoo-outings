@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>은우 나들이 기록장</title>
-<meta name="description" content="은우와 다녀온 곳, 가볼 곳, 가족여행 준비를 한 곳에서 기록하는 나들이 기록장">
+<meta name="description" content="은우 발자국, 찜한 나들이, 가족여행 일정을 한 곳에서 기록하는 나들이 기록장">
 <meta property="og:type" content="website">
 <meta property="og:title" content="은우 나들이 기록장">
-<meta property="og:description" content="은우와 다녀온 곳, 가볼 곳, 가족여행 준비를 한 곳에서 기록하는 나들이 기록장">
+<meta property="og:description" content="은우 발자국, 찜한 나들이, 가족여행 일정을 한 곳에서 기록하는 나들이 기록장">
 <meta property="og:url" content="https://woorikhj1983-netizen.github.io/eunwoo-outings/">
 <meta property="og:image" content="https://woorikhj1983-netizen.github.io/eunwoo-outings/icon.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -403,6 +403,75 @@
   @media (prefers-reduced-motion: reduce){
     *{transition-duration:.01ms !important;animation-duration:.01ms !important}
   }
+
+  /* ---------- section title ---------- */
+  .section-title{
+    display:flex;align-items:center;gap:7px;margin:8px 0 10px;
+    font-size:15px;font-weight:800;letter-spacing:-0.03em;
+  }
+  .section-title .emo{font-size:17px;line-height:1}
+  .tab-emo{font-size:19px;line-height:1;display:block;transition:transform .15s}
+  .tab[aria-selected="true"] .tab-emo{transform:translateY(-1px) scale(1.08)}
+
+  /* ---------- 일차별 일정 (편집) ---------- */
+  .itin-list{display:flex;flex-direction:column;gap:8px}
+  .itin-row{
+    display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:start;
+    background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;
+  }
+  .day-badge{
+    flex:none;font-size:11px;font-weight:800;color:var(--brand-ink);background:var(--brand-soft);
+    border-radius:8px;padding:3px 7px;white-space:nowrap;line-height:1.45;margin-top:2px;
+  }
+  .itin-row .textarea{
+    min-height:46px;border:none;background:var(--bg-alt);font-size:13.5px;
+    padding:8px 10px;line-height:1.5;
+  }
+  .itin-del{
+    width:26px;height:26px;border-radius:9px;color:var(--muted);background:var(--bg-alt);
+    font-size:13px;font-weight:800;line-height:1;display:grid;place-items:center;margin-top:1px;
+  }
+  .itin-del:active{transform:scale(.94)}
+  .itin-hint{font-size:12px;color:var(--muted);padding:6px 2px 0;line-height:1.55}
+  .btn.itin-add{margin-top:8px;width:100%;padding:10px;border-style:dashed}
+
+  /* ---------- 일차별 일정 (카드) ---------- */
+  .itin{margin-top:11px;padding-top:10px;border-top:1px dashed var(--line)}
+  .itin-head{font-size:12px;font-weight:750;color:var(--ink-soft);margin-bottom:7px}
+  .itin-day{display:flex;gap:7px;align-items:flex-start;margin-top:6px}
+  .itin-day:first-of-type{margin-top:0}
+  .itin-day .plan{flex:1;min-width:0;font-size:12.8px;color:var(--ink-soft);line-height:1.55;white-space:pre-line;word-break:break-word}
+
+  /* ---------- 한눈에 보기 ---------- */
+  .preview-sheet{max-height:88dvh}
+  .preview-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+  .pstat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 10px;min-width:0}
+  .pstat .k{font-size:11px;color:var(--muted);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pstat .v{font-size:18px;font-weight:800;letter-spacing:-0.04em;margin-top:1px;font-variant-numeric:tabular-nums}
+  .pstat .v small{font-size:11px;font-weight:700;color:var(--muted);margin-left:1px}
+  .pstat.spend{
+    grid-column:1 / -1;display:flex;align-items:center;justify-content:space-between;gap:10px;
+    background:linear-gradient(135deg,var(--brand-soft),var(--card));
+  }
+  .pstat.spend .k{white-space:normal;line-height:1.4;color:var(--ink-soft)}
+  .pstat.spend .k b{display:block;font-size:10.5px;font-weight:600;color:var(--muted)}
+  .pstat.spend .v{color:var(--brand-ink);font-size:19px;flex:none}
+  .psec{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 13px;margin-bottom:10px}
+  .psec-head{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;margin-bottom:7px}
+  .psec-head .n{margin-left:auto;font-size:11px;font-weight:750;color:var(--muted);background:var(--bg-alt);border-radius:8px;padding:2px 7px}
+  .prow{display:flex;align-items:baseline;gap:7px;padding:6px 0;border-top:1px solid var(--line);font-size:12.8px}
+  .prow:first-of-type{border-top:none}
+  .prow .nm{flex:1;min-width:0;font-weight:700;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .prow .sub{flex:none;font-size:11.5px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .prow .sub.free{color:var(--green);font-weight:750}
+  .ptrip{padding:8px 0;border-top:1px solid var(--line)}
+  .ptrip:first-of-type{border-top:none;padding-top:0}
+  .ptrip-head{display:flex;align-items:baseline;gap:6px}
+  .ptrip-head .nm{flex:1;min-width:0;font-weight:750;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ptrip-head .st{flex:none;font-size:10.5px;font-weight:750;color:var(--ink-soft);background:var(--bg-alt);border-radius:7px;padding:2px 6px}
+  .ptrip .sub{font-size:11.5px;color:var(--muted);margin-top:3px}
+  .ptrip .itin{margin-top:7px;padding-top:6px;border-top:none}
+  .pempty{font-size:12px;color:var(--muted);padding:2px 0}
 </style>
 </head>
 <body>
@@ -414,10 +483,11 @@
       </div>
       <div class="brand-text">
         <h1>은우 나들이 기록장</h1>
-        <p id="headerSub">다녀온 곳과 가볼 곳을 한 곳에</p>
+        <p id="headerSub">발자국 0 · 찜 0</p>
       </div>
     </div>
     <div class="header-actions">
+      <button class="icon-btn" id="previewBtn" aria-label="한눈에 보기" title="한눈에 보기" style="font-size:18px;line-height:1">👀</button>
       <button class="icon-btn" id="shareBtn" aria-label="공유하기" title="공유하기">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.7l6.8 3.9"/><path d="M15.4 6.4l-6.8 3.9"/></svg>
       </button>
@@ -428,11 +498,12 @@
   </header>
 
   <main>
-    <!-- ===== 다녀온 곳 ===== -->
+    <!-- ===== 은우 발자국 ===== -->
     <section class="panel" id="panel-visited" role="tabpanel" aria-labelledby="tab-visited">
+      <h2 class="section-title"><span class="emo" aria-hidden="true">👣</span>은우 발자국</h2>
       <div class="summary">
         <div class="stat accent">
-          <div class="k">총 방문 수</div>
+          <div class="k">총 발자국</div>
           <div class="v" id="statVisitedCount">0<small>곳</small></div>
         </div>
         <div class="stat">
@@ -447,11 +518,12 @@
       <div class="list" id="visitedList"></div>
     </section>
 
-    <!-- ===== 가볼 곳 ===== -->
+    <!-- ===== 찜한 나들이 ===== -->
     <section class="panel" id="panel-wish" role="tabpanel" aria-labelledby="tab-wish" hidden>
+      <h2 class="section-title"><span class="emo" aria-hidden="true">✨</span>찜한 나들이</h2>
       <div class="summary">
         <div class="stat accent">
-          <div class="k">가볼 곳</div>
+          <div class="k">찜한 나들이</div>
           <div class="v" id="statWishCount">0<small>곳</small></div>
         </div>
         <div class="stat">
@@ -468,6 +540,7 @@
 
     <!-- ===== 가족여행 ===== -->
     <section class="panel" id="panel-trips" role="tabpanel" aria-labelledby="tab-trips" hidden>
+      <h2 class="section-title"><span class="emo" aria-hidden="true">🧳</span>가족여행</h2>
       <div class="summary">
         <div class="stat accent">
           <div class="k">가족여행</div>
@@ -490,17 +563,17 @@
   <nav class="tabbar" role="tablist" aria-label="기록장 구역">
     <div class="tabbar-inner">
       <button class="tab" role="tab" id="tab-visited" data-tab="visited" aria-selected="true" aria-controls="panel-visited">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-        <span>다녀온 곳</span>
+        <span class="tab-emo" aria-hidden="true">👣</span>
+        <span>은우 발자국</span>
         <span class="dot" id="tabDotVisited" hidden></span>
       </button>
       <button class="tab" role="tab" id="tab-wish" data-tab="wish" aria-selected="false" aria-controls="panel-wish">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7.5-4.7-9.3-9A5.4 5.4 0 0 1 12 6.6 5.4 5.4 0 0 1 21.3 12c-1.8 4.3-9.3 9-9.3 9z"/></svg>
-        <span>가볼 곳</span>
+        <span class="tab-emo" aria-hidden="true">✨</span>
+        <span>찜한 나들이</span>
         <span class="dot" id="tabDotWish" hidden></span>
       </button>
       <button class="tab" role="tab" id="tab-trips" data-tab="trips" aria-selected="false" aria-controls="panel-trips">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.5A2.5 2.5 0 0 1 11.5 3h1A2.5 2.5 0 0 1 15 5.5V7"/><path d="M3 12h18"/></svg>
+        <span class="tab-emo" aria-hidden="true">🧳</span>
         <span>가족여행</span>
         <span class="dot" id="tabDotTrips" hidden></span>
       </button>
@@ -539,7 +612,7 @@
     <div class="sheet-body">
       <div class="backup-box xlsx-box">
         <h3>📊 엑셀(.xlsx)로 다운받기</h3>
-        <p>다녀온 곳·가볼 곳·가족여행을 제목·서식·칸 너비까지 갖춘 엑셀 표로 내려받아요. 열자마자 바로 읽기 좋게 정리돼 있어요.</p>
+        <p>은우 발자국·찜한 나들이·가족여행을 제목·서식·칸 너비까지 갖춘 엑셀 표로 내려받아요. 열자마자 바로 읽기 좋게 정리돼 있어요.</p>
         <button type="button" class="btn xlsx block" id="xlsxExportBtn">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
           📊 엑셀(.xlsx)로 다운받기
@@ -601,6 +674,24 @@
         <button type="button" class="btn ghost" id="dateCancel" style="padding:13px">취소</button>
         <button type="button" class="btn primary" id="dateSave" style="padding:13px">저장</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 한눈에 보기 ===== -->
+<div class="overlay" id="previewOverlay" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+  <div class="sheet preview-sheet">
+    <div class="sheet-grip" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h2 id="previewTitle">👀 한눈에 보기</h2>
+      <button type="button" class="icon-btn" id="previewClose" aria-label="닫기" style="box-shadow:none;border-color:transparent;background:var(--bg-alt)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body" id="previewBody"></div>
+    <div class="sheet-actions">
+      <button type="button" class="btn outline" id="previewShare">공유하기</button>
+      <button type="button" class="btn xlsx" id="previewXlsx" style="flex:1.5">📊 엑셀(.xlsx) 받기</button>
     </div>
   </div>
 </div>
@@ -1259,6 +1350,12 @@
           .filter((p) => p && typeof p.label === "string" && p.label.trim())
           .map((p) => ({ id: typeof p.id === "string" && p.id ? p.id : uid(), label: p.label.trim().slice(0, 40), checked: !!p.checked }))
       : DEFAULT_PACKING.map((label) => ({ id: uid(), label: label, checked: false }));
+    // 일차별 일정: 예전 기록(필드 없음)도 그대로 살리고, 날짜는 1일차부터 다시 매긴다.
+    const itinerary = Array.isArray(t.itinerary)
+      ? t.itinerary
+          .filter((d) => d && typeof d === "object" && typeof d.plan === "string")
+          .map((d, i) => ({ day: i + 1, plan: d.plan.slice(0, 300) }))
+      : [];
     return {
       id: typeof t.id === "string" && t.id ? t.id : uid(),
       title: typeof t.title === "string" ? t.title : "",
@@ -1271,6 +1368,7 @@
       budget: Number.isFinite(Number(t.budget)) ? Math.max(0, Math.round(Number(t.budget))) : 0,
       cost: Number.isFinite(Number(t.cost)) ? Math.max(0, Math.round(Number(t.cost))) : 0,
       packing: packing,
+      itinerary: itinerary,
       memo: typeof t.memo === "string" ? t.memo : "",
       createdAt: Number(t.createdAt) || Date.now(),
       updatedAt: Number(t.updatedAt) || Date.now()
@@ -1550,8 +1648,8 @@
     if (!list.length) {
       host.innerHTML = emptyBlock(
         "🧺",
-        all.length ? "조건에 맞는 기록이 없어요" : "아직 다녀온 곳이 없어요",
-        all.length ? "필터를 바꾸거나 새 기록을 추가해 보세요." : "다녀온 곳을 추가하면 여기에 차곡차곡 쌓여요."
+        all.length ? "조건에 맞는 기록이 없어요" : "아직 은우 발자국이 없어요",
+        all.length ? "필터를 바꾸거나 새 기록을 추가해 보세요." : "은우와 다녀온 곳마다 여기에 발자국이 쌓여요."
       );
       return;
     }
@@ -1570,8 +1668,8 @@
     if (!list.length) {
       host.innerHTML = emptyBlock(
         "💛",
-        all.length ? "조건에 맞는 후보가 없어요" : "가볼 곳을 담아 두세요",
-        all.length ? "필터를 바꾸거나 새 후보를 추가해 보세요." : "가 보고 싶은 곳을 담아 두면 주말 계획이 쉬워져요."
+        all.length ? "조건에 맞는 후보가 없어요" : "찜한 나들이를 담아 두세요",
+        all.length ? "필터를 바꾸거나 새 후보를 추가해 보세요." : "가 보고 싶은 곳을 찜해 두면 주말 계획이 쉬워져요."
       );
       return;
     }
@@ -1624,6 +1722,16 @@
       ? '<div class="meta"><span class="m">' + ICONS.bed + escapeHtml(t.accommodation) + "</span></div>"
       : "";
 
+    const itinDays = (Array.isArray(t.itinerary) ? t.itinerary : []).filter((d) => d && String(d.plan || "").trim());
+    const itinHtml = itinDays.length
+      ? '<div class="itin">' +
+          '<div class="itin-head">🗓 일차별 일정 · ' + itinDays.length + "일</div>" +
+          itinDays.map((d, i) =>
+            '<div class="itin-day"><span class="day-badge">' + (i + 1) + '일차</span><span class="plan">' + escapeHtml(d.plan) + "</span></div>"
+          ).join("") +
+        "</div>"
+      : "";
+
     return (
       '<article class="card trip-card" data-card="trips" data-id="' + t.id + '">' +
         '<div class="trip-head">' +
@@ -1635,6 +1743,7 @@
         "</div>" +
         '<div class="trip-date" style="margin-top:5px">' + ICONS.calendar + "<span>" + escapeHtml(dateText) + "</span></div>" +
         accHtml +
+        itinHtml +
         (url ? '<div class="card-foot" style="border-top:none;padding-top:0;margin-top:9px"><a class="link-btn" href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">' + ICONS.link + "숙소·예약 링크</a></div>" : "") +
         budgetHtml +
         packingHtml +
@@ -1693,9 +1802,9 @@
     if (sub) {
       const visited = outingsBy("visited").length;
       const wish = outingsBy("wish").length;
-      sub.textContent = "다녀온 곳 " + visited + " · 가볼 곳 " + wish + (state.trips.length ? " · 여행 " + state.trips.length : "");
+      sub.textContent = "발자국 " + visited + " · 찜 " + wish + (state.trips.length ? " · 여행 " + state.trips.length : "");
     }
-    const labels = { visited: "다녀온 곳 추가", wish: "가볼 곳 추가", trips: "여행 추가" };
+    const labels = { visited: "은우 발자국 추가", wish: "찜한 나들이 추가", trips: "여행 추가" };
     $("#fabLabel").textContent = labels[ui.tab];
     $("#fab").setAttribute("aria-label", labels[ui.tab]);
   }
@@ -1752,6 +1861,7 @@
       title: "", destination: "", startDate: "", endDate: "", status: "계획 중",
       accommodation: "", bookingUrl: "", budget: 0, cost: 0, memo: "",
       packing: DEFAULT_PACKING.map((label) => ({ id: uid(), label: label, checked: false })),
+      itinerary: [{ day: 1, plan: "" }],
       createdAt: Date.now(), updatedAt: Date.now()
     });
   }
@@ -1767,6 +1877,10 @@
       if (found && id) draft.status = found.status;
     }
     ui.editor = { mode: id ? "edit" : "create", kind: kind, id: id || null, draft: draft };
+    // 일차별 일정은 늘 1일차 빈 줄에서 시작한다 (예전 기록에 일정이 없어도 한 줄은 보이게).
+    if (kind === "trips" && (!Array.isArray(draft.itinerary) || !draft.itinerary.length)) {
+      draft.itinerary = [{ day: 1, plan: "" }];
+    }
     renderEditor();
     openOverlay(editorOverlay);
   }
@@ -1807,6 +1921,14 @@
 
   function tripEditorHtml(d) {
     const statusOptions = TRIP_STATUS.map((s) => '<option value="' + escapeHtml(s) + '"' + (d.status === s ? " selected" : "") + ">" + escapeHtml(s) + "</option>").join("");
+    const itinRows = (Array.isArray(d.itinerary) ? d.itinerary : []).map((row, i) =>
+      '<div class="itin-row">' +
+        '<span class="day-badge">' + (i + 1) + '일차</span>' +
+        '<textarea class="textarea" data-itin="' + i + '" rows="2" maxlength="300" aria-label="' + (i + 1) + '일차 일정" placeholder="' +
+          escapeHtml((i + 1) + "일차 일정 (예: 10:00 안목해변 산책 → 점심 순두부)") + '">' + escapeHtml(row.plan || "") + "</textarea>" +
+        '<button type="button" class="itin-del" data-itin-del="' + i + '" aria-label="' + (i + 1) + '일차 일정 지우기">✕</button>' +
+      "</div>"
+    ).join("");
     return (
       '<div class="field"><label for="t-title">여행 이름</label>' +
         '<input class="input" id="t-title" name="title" type="text" required maxlength="40" placeholder="예: 은우 첫 바다 여행" value="' + escapeHtml(d.title) + '"></div>' +
@@ -1815,6 +1937,13 @@
       '<div class="row2">' +
         '<div class="field"><label for="t-start">가는 날</label><input class="input" id="t-start" name="startDate" type="date" value="' + escapeHtml(d.startDate) + '"></div>' +
         '<div class="field"><label for="t-end">오는 날</label><input class="input" id="t-end" name="endDate" type="date" value="' + escapeHtml(d.endDate) + '"></div>' +
+      "</div>" +
+      '<div class="field"><label>일차별 일정</label>' +
+        '<div class="itin-list" id="t-itin">' +
+          (itinRows || '<p class="itin-hint">아직 일정이 없어요. ‘+ 일차 추가’로 1일차부터 적어 보세요.</p>') +
+        "</div>" +
+        '<button type="button" class="btn ghost itin-add" id="t-itin-add">+ 일차 추가</button>' +
+        '<div class="hint">1일차부터 차례대로 적으면 카드·공유·엑셀에 그대로 들어가요</div>' +
       "</div>" +
       '<div class="field"><label for="t-status">상태</label><select class="select" id="t-status" name="status">' + statusOptions + "</select></div>" +
       '<div class="field"><label for="t-acc">숙소</label>' +
@@ -1843,12 +1972,16 @@
   function renderEditor() {
     const { mode, kind, draft } = ui.editor;
     const isTrips = kind === "trips";
-    const titleText = (mode === "edit" ? "수정" : "추가") + " · " + (isTrips ? "가족여행" : (kind === "wish" ? "가볼 곳" : "다녀온 곳"));
+    const titleText = (mode === "edit" ? "수정" : "추가") + " · " + (isTrips ? "가족여행" : (kind === "wish" ? "찜한 나들이" : "은우 발자국"));
     $("#editorTitle").textContent = titleText;
     editorBody.innerHTML = isTrips ? tripEditorHtml(draft) : outingEditorHtml(draft);
     const actions = $(".sheet-actions", editorForm);
     $("#editorSave").textContent = mode === "edit" ? "저장" : (kind === "wish" ? "담아두기" : "기록하기");
     actions.style.display = "flex";
+  }
+
+  function collectItinerary() {
+    return $$("[data-itin]", editorBody).map((el, i) => ({ day: i + 1, plan: String(el.value || "").trim() }));
   }
 
   function collectEditorDraft() {
@@ -1868,6 +2001,7 @@
       d.budget = Math.max(0, Math.round(Number(get("budget")) || 0));
       d.cost = Math.max(0, Math.round(Number(get("cost")) || 0));
       d.memo = get("memo").trim();
+      d.itinerary = collectItinerary();
     } else {
       d.name = get("name").trim();
       d.category = get("category");
@@ -1937,7 +2071,7 @@
     save();
     closeOverlay(editorOverlay);
     render();
-    toast(mode === "edit" ? "저장했어요" : (kind === "wish" ? "가볼 곳에 담았어요" : "다녀온 곳에 기록했어요"));
+    toast(mode === "edit" ? "저장했어요" : (kind === "wish" ? "찜한 나들이에 담았어요" : "은우 발자국에 기록했어요"));
   }
 
   /* ============================== 확인창 ============================== */
@@ -1965,10 +2099,10 @@
     const isVisit = dateMode === "visit";
     $("#dateTitle").textContent = isVisit ? "다녀왔어요!" : "방문일 정하기";
     $("#dateText").textContent = isVisit
-      ? "‘" + o.name + "’을(를) 다녀온 날을 골라 주세요. 다녀온 곳으로 옮겨 기록할게요."
+      ? "‘" + o.name + "’을(를) 다녀온 날을 골라 주세요. 은우 발자국으로 옮겨 기록할게요."
       : "‘" + o.name + "’의 방문일을 골라 주세요.";
     $("#dateInput").value = o.date || todayISO();
-    $("#dateSave").textContent = isVisit ? "다녀온 곳으로 옮기기" : "저장";
+    $("#dateSave").textContent = isVisit ? "은우 발자국으로 옮기기" : "저장";
     openOverlay(dateOverlay);
   }
 
@@ -1981,7 +2115,7 @@
     o.updatedAt = Date.now();
     save();
     render();
-    toast("다녀온 곳으로 옮겼어요");
+    toast("은우 발자국에 남겼어요");
   }
 
   function deleteItem(kind, id) {
@@ -2071,8 +2205,8 @@
       const incoming = normalizeAll(parsed);
       askConfirm(
         "백업을 불러올까요?",
-        "다녀온 곳 " + incoming.outings.filter((o) => o.status === "visited").length + "개, 가볼 곳 " +
-          incoming.outings.filter((o) => o.status === "wish").length + "개, 여행 " + incoming.trips.length +
+        "은우 발자국 " + incoming.outings.filter((o) => o.status === "visited").length + "곳, 찜한 나들이 " +
+          incoming.outings.filter((o) => o.status === "wish").length + "곳, 가족여행 " + incoming.trips.length +
           "개를 불러옵니다. 지금 기기의 기록은 이 내용으로 바뀌어요.",
         "불러오기",
         function () {
@@ -2136,7 +2270,17 @@
     if (t.memo) parts.push(t.memo);
     if (Number(t.budget) > 0) parts.push("예산: " + formatWon(t.budget) + "원");
     parts.push(tripPackingText(t));
-    return parts.join(" · ");
+    let text = parts.join(" · ");
+    // 일차별 일정은 줄바꿈으로 넣어 엑셀에서 행 높이가 늘어나며 그대로 읽히게 한다.
+    const itin = tripItineraryText(t);
+    if (itin) text += "\n— 일차별 일정 —\n" + itin;
+    return text;
+  }
+
+  function tripItineraryText(t) {
+    const days = (Array.isArray(t.itinerary) ? t.itinerary : []).filter((d) => d && String(d.plan || "").trim());
+    if (!days.length) return "";
+    return days.map((d, i) => (i + 1) + "일차: " + String(d.plan).replace(/\r\n|\r|\n/g, " / ")).join("\n");
   }
 
   // 링크 칸은 엑셀에서 눌러 열 수 있게 하이퍼링크 서식으로 넣는다.
@@ -2148,10 +2292,10 @@
   function buildXlsxRows() {
     const rows = [];
     sortVisited(outingsBy("visited")).forEach((o) => {
-      rows.push(["다녀온 곳", o.name, o.category, o.date, o.cost, o.access, reactionText(o), outingMemoText(o), linkCell(o.bookingUrl)]);
+      rows.push(["은우 발자국", o.name, o.category, o.date, o.cost, o.access, reactionText(o), outingMemoText(o), linkCell(o.bookingUrl)]);
     });
     sortWish(outingsBy("wish")).forEach((o) => {
-      rows.push(["가볼 곳", o.name, o.category, o.date, o.cost, o.access, reactionText(o), outingMemoText(o), linkCell(o.bookingUrl)]);
+      rows.push(["찜한 나들이", o.name, o.category, o.date, o.cost, o.access, reactionText(o), outingMemoText(o), linkCell(o.bookingUrl)]);
     });
     sortTrips(state.trips).forEach((t) => {
       rows.push([
@@ -2174,7 +2318,7 @@
     const wish = outingsBy("wish").length;
     const trips = state.trips.length;
     return "내보낸 날짜: " + todayISO() + " · 총 " + (visited + wish + trips) + "건 " +
-      "(다녀온 곳 " + visited + " · 가볼 곳 " + wish + " · 가족여행 " + trips + ")";
+      "(은우 발자국 " + visited + " · 찜한 나들이 " + wish + " · 가족여행 " + trips + ")";
   }
 
   function buildXlsx() {
@@ -2261,7 +2405,7 @@
 
   function outingShareText(o) {
     const isWish = o.status === "wish";
-    const lines = ["[은우 나들이 · " + (isWish ? "가볼 곳" : "다녀온 곳") + "] " + o.name];
+    const lines = ["[" + (o.status === "wish" ? "찜한 나들이" : "은우 발자국") + "] " + o.name];
     if (o.category) lines.push("분류: " + o.category);
     if (o.date) lines.push("방문일: " + formatDate(o.date));
     lines.push("비용: " + moneyLabel(o.cost));
@@ -2280,6 +2424,8 @@
     lines.push("일정: " + tripScheduleText(t));
     lines.push("상태: " + t.status);
     if (t.accommodation) lines.push("숙소: " + t.accommodation);
+    const itin = tripItineraryText(t);
+    if (itin) lines.push("일차별 일정:\n" + itin);
     if (Number(t.budget) > 0) lines.push("예산: " + formatWon(t.budget) + "원");
     if (Number(t.cost) > 0) lines.push("지출: " + formatWon(t.cost) + "원");
     const done = t.packing.filter((p) => p.checked).map((p) => p.label);
@@ -2347,7 +2493,7 @@
   function shareApp() {
     sharePayload(
       "은우 나들이 기록장",
-      "은우와 다녀온 곳·가볼 곳·가족여행을 함께 기록하는 나들이 기록장이에요.",
+      "은우 발자국과 찜한 나들이, 가족여행을 함께 기록하는 나들이 기록장이에요.",
       appShareUrl()
     ).then(afterShare);
   }
@@ -2364,6 +2510,127 @@
     sharePayload("[은우 나들이] " + o.name, outingShareText(o), o.bookingUrl || "").then(afterShare);
   }
 
+  /* ============================== 한눈에 보기 ============================== */
+  const previewOverlay = $("#previewOverlay");
+  const previewBody = $("#previewBody");
+
+  function tripDateShort(t) {
+    if (t.startDate && t.endDate) return formatMonthDay(t.startDate) + " – " + formatMonthDay(t.endDate);
+    if (t.startDate) return formatMonthDay(t.startDate) + " 출발";
+    if (t.endDate) return formatMonthDay(t.endDate) + " 도착";
+    return "날짜 미정";
+  }
+
+  function tripItinDays(t) {
+    return (Array.isArray(t.itinerary) ? t.itinerary : []).filter((d) => d && String(d.plan || "").trim());
+  }
+
+  function totalSpend() {
+    const outing = outingsBy("visited").reduce((sum, o) => sum + (Number(o.cost) || 0), 0);
+    const trip = state.trips.reduce((sum, t) => sum + (Number(t.cost) || 0), 0);
+    return { outing: outing, trip: trip, total: outing + trip };
+  }
+
+  function previewHtml() {
+    const visited = sortVisited(outingsBy("visited"));
+    const wish = sortWish(outingsBy("wish"));
+    const trips = sortTrips(state.trips);
+    const spend = totalSpend();
+
+    const visitedRows = visited.length
+      ? visited.map((o) => {
+          const sub = [];
+          if (o.date) sub.push(formatMonthDay(o.date));
+          if (o.rating) sub.push(starText(o.rating));
+          sub.push(moneyLabel(o.cost));
+          return '<div class="prow"><span class="nm">' + escapeHtml(o.name) + "</span>" +
+            '<span class="sub' + (o.cost === 0 ? " free" : "") + '">' + escapeHtml(sub.filter(Boolean).join(" · ")) + "</span></div>";
+        }).join("")
+      : '<p class="pempty">아직 기록이 없어요</p>';
+
+    const wishRows = wish.length
+      ? wish.map((o) =>
+          '<div class="prow"><span class="nm">' + escapeHtml(o.name) + "</span>" +
+          '<span class="sub">' + escapeHtml(o.category + " · " + moneyLabel(o.cost)) + "</span></div>"
+        ).join("")
+      : '<p class="pempty">아직 찜한 곳이 없어요</p>';
+
+    const tripRows = trips.length
+      ? trips.map((t) => {
+          const meta = [t.destination, tripDateShort(t), Number(t.cost) > 0 ? "지출 " + formatWon(t.cost) + "원" : ""]
+            .filter(Boolean).join(" · ");
+          const days = tripItinDays(t);
+          return '<div class="ptrip">' +
+            '<div class="ptrip-head"><span class="nm">' + escapeHtml(t.title || "이름 없는 여행") + "</span>" +
+              '<span class="st">' + escapeHtml(t.status) + "</span></div>" +
+            '<div class="sub">' + escapeHtml(meta) + "</div>" +
+            (days.length
+              ? '<div class="itin">' + days.map((d, i) =>
+                  '<div class="itin-day"><span class="day-badge">' + (i + 1) + '일차</span><span class="plan">' + escapeHtml(d.plan) + "</span></div>"
+                ).join("") + "</div>"
+              : "") +
+          "</div>";
+        }).join("")
+      : '<p class="pempty">아직 가족여행 계획이 없어요</p>';
+
+    return (
+      '<div class="preview-summary">' +
+        '<div class="pstat"><div class="k">👣 은우 발자국</div><div class="v">' + visited.length + "<small>곳</small></div></div>" +
+        '<div class="pstat"><div class="k">✨ 찜한 나들이</div><div class="v">' + wish.length + "<small>곳</small></div></div>" +
+        '<div class="pstat"><div class="k">🧳 가족여행</div><div class="v">' + trips.length + "<small>개</small></div></div>" +
+        '<div class="pstat spend"><div class="k">총 지출<b>나들이 1인 기준 + 여행 지출</b></div>' +
+          '<div class="v">' + formatWon(spend.total) + "<small>원</small></div></div>" +
+      "</div>" +
+      '<div class="psec"><div class="psec-head"><span aria-hidden="true">👣</span>은우 발자국<span class="n">' + visited.length + '곳</span></div>' + visitedRows + "</div>" +
+      '<div class="psec"><div class="psec-head"><span aria-hidden="true">✨</span>찜한 나들이<span class="n">' + wish.length + '곳</span></div>' + wishRows + "</div>" +
+      '<div class="psec"><div class="psec-head"><span aria-hidden="true">🧳</span>가족여행<span class="n">' + trips.length + '개</span></div>' + tripRows + "</div>"
+    );
+  }
+
+  function renderPreview() {
+    if (previewBody) previewBody.innerHTML = previewHtml();
+  }
+
+  function openPreview() {
+    renderPreview();
+    openOverlay(previewOverlay);
+  }
+
+  function overviewText() {
+    const visited = sortVisited(outingsBy("visited"));
+    const wish = sortWish(outingsBy("wish"));
+    const trips = sortTrips(state.trips);
+    const spend = totalSpend();
+    const lines = ["[은우 나들이 기록장 · 한눈에 보기]"];
+    lines.push("👣 은우 발자국 " + visited.length + "곳 · ✨ 찜한 나들이 " + wish.length + "곳 · 🧳 가족여행 " + trips.length + "개");
+    lines.push("총 지출 " + moneyLabel(spend.total) + " (나들이 1인 기준 + 여행 지출)");
+    if (visited.length) {
+      lines.push("", "👣 은우 발자국");
+      visited.forEach((o) => {
+        const bits = [];
+        if (o.date) bits.push(formatMonthDay(o.date));
+        bits.push(moneyLabel(o.cost));
+        lines.push("· " + o.name + " (" + bits.join(" · ") + ")");
+      });
+    }
+    if (wish.length) {
+      lines.push("", "✨ 찜한 나들이");
+      wish.forEach((o) => lines.push("· " + o.name + " (" + o.category + ")"));
+    }
+    if (trips.length) {
+      lines.push("", "🧳 가족여행");
+      trips.forEach((t) => {
+        lines.push("· " + (t.title || "이름 없는 여행") + " — " + tripDateShort(t) + " · " + t.status);
+        tripItinDays(t).forEach((d, i) => lines.push("   " + (i + 1) + "일차: " + String(d.plan).replace(/\r\n|\r|\n/g, " / ")));
+      });
+    }
+    return lines.join("\n");
+  }
+
+  function shareOverview() {
+    sharePayload("은우 나들이 기록장 · 한눈에 보기", overviewText(), appShareUrl()).then(afterShare);
+  }
+
   /* ============================== 이벤트 ============================== */
   function bindEvents() {
     $$(".tab").forEach((btn) => {
@@ -2371,6 +2638,10 @@
     });
 
     $("#fab").addEventListener("click", () => openEditor(ui.tab, null));
+    $("#previewBtn").addEventListener("click", openPreview);
+    $("#previewClose").addEventListener("click", () => closeOverlay(previewOverlay));
+    $("#previewShare").addEventListener("click", shareOverview);
+    $("#previewXlsx").addEventListener("click", exportXlsx);
     $("#shareBtn").addEventListener("click", shareApp);
     $("#backupBtn").addEventListener("click", () => openOverlay($("#backupOverlay")));
     $("#backupClose").addEventListener("click", () => closeOverlay($("#backupOverlay")));
@@ -2456,6 +2727,27 @@
         const keep = collectEditorDraft();
         ui.editor.draft = keep;
         renderEditor();
+        return;
+      }
+      const itinDel = e.target.closest("[data-itin-del]");
+      if (itinDel) {
+        const keep = collectEditorDraft();
+        const idx = Number(itinDel.dataset.itinDel);
+        keep.itinerary.splice(idx, 1);
+        keep.itinerary = keep.itinerary.map((row, i) => ({ day: i + 1, plan: row.plan }));
+        ui.editor.draft = keep;
+        renderEditor();
+        return;
+      }
+      if (e.target.id === "t-itin-add") {
+        const keep = collectEditorDraft();
+        keep.itinerary.push({ day: keep.itinerary.length + 1, plan: "" });
+        ui.editor.draft = keep;
+        renderEditor();
+        const rows = $$("[data-itin]", editorBody);
+        const list = $("#t-itin");
+        if (list && list.scrollIntoView) list.scrollIntoView({ block: "nearest" });
+        if (rows.length) rows[rows.length - 1].focus({ preventScroll: true });
         return;
       }
       if (e.target.id === "t-pack-add") {
@@ -2584,6 +2876,10 @@
     buildCsv: buildCsv,
     buildXlsx: buildXlsx,
     sharePayload: sharePayload,
+    openPreview: openPreview,
+    previewHtml: previewHtml,
+    tripShareText: tripShareText,
+    overviewText: overviewText,
     STORAGE_KEY: STORAGE_KEY
   };
 })();
