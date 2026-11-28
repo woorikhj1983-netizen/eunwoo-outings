@@ -201,10 +201,12 @@
   .stars .off{color:color-mix(in srgb, var(--muted) 45%, transparent)}
   .spacer{flex:1}
   .link-btn{
-    display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:650;
-    color:var(--blue);background:var(--blue-soft);padding:5px 9px;border-radius:9px;
+    display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;
+    color:var(--blue);background:var(--blue-soft);padding:7px 11px;border-radius:10px;
+    white-space:nowrap;line-height:1.25;
   }
-  .link-btn svg{width:12px;height:12px}
+  .link-btn:active{transform:scale(.97)}
+  .link-btn svg{width:13px;height:13px;flex:none}
 
   .btn{
     display:inline-flex;align-items:center;justify-content:center;gap:6px;
@@ -1279,27 +1281,32 @@
         Object.assign({}, base, {
           id: "seed-gajaeul", name: "가재울꿈어린이도서관 (놀이마루)", status: "visited",
           category: "도서관·체험", cost: 0, access: "사전예약 필수", date: "",
+          bookingUrl: "https://booking.naver.com/booking/12/bizes/606721/items/4162880",
           memo: "인천 서구, 회차당 8팀 예약제, 주차 무료"
         }),
         Object.assign({}, base, {
           id: "seed-nibr", name: "국립생물자원관 (생생채움)", status: "visited",
           category: "박물관", cost: 0, access: "그냥 방문", date: "",
+          bookingUrl: "https://www.nibr.go.kr/",
           memo: "2026.7 리뉴얼, 무료 주차·수유실·유모차 대여"
         }),
         Object.assign({}, base, {
           id: "seed-science", name: "인천어린이과학관", status: "visited",
           category: "박물관", cost: 2000, access: "사전예약 필수", date: "",
+          bookingUrl: "https://reserve.insiseol.or.kr/childsee/childSeeScheduleMonth.do?see_seq=1",
           costNote: "성인 인천시민 감면 2,000원, 만 6세 이하 무료",
           memo: "상설전시관 내 '무지개마을' 영유아 공간"
         }),
         Object.assign({}, base, {
           id: "seed-air", name: "국립항공박물관", status: "visited",
           category: "박물관", cost: 0, access: "그냥 방문", date: "",
+          bookingUrl: "https://www.aviation.or.kr/",
           memo: "김포공항 인근 실내, 상설전 무료"
         }),
         Object.assign({}, base, {
           id: "seed-sheep", name: "늘솔길양떼목장", status: "visited",
           category: "야외·동물", cost: 0, access: "그냥 방문", date: "2026-10-03",
+          bookingUrl: "https://www.namdong.go.kr/main/area/physical/farm.jsp",
           memo: "인천 남동구 늘솔길공원"
         }),
         Object.assign({}, base, {
@@ -1312,16 +1319,47 @@
         Object.assign({}, base, {
           id: "seed-bullo", name: "아이사랑꿈터 서구 10호점 (불로동)", status: "wish",
           category: "도서관·체험", cost: 1000, access: "사전예약 필수", date: "",
+          bookingUrl: "https://www.kkumteo.or.kr/main/index.php",
           memo: "2025년 8월 신설, 화~토 운영"
         }),
         Object.assign({}, base, {
           id: "seed-student-sci", name: "인천학생과학관 (영종도)", status: "wish",
           category: "박물관", cost: 0, access: "그냥 방문", date: "",
+          bookingUrl: "https://science.ice.go.kr/",
           memo: "5층은 2026-12-18까지 공사 중"
         })
       ],
       trips: []
     };
+  }
+
+  // 이미 저장된 예전 기록(링크 없이 만들어진 기본 장소)에 공식 예약·홈페이지 링크를 채워 넣는다.
+  // 사용자가 직접 넣었거나 고친 링크(bookingUrl)는 건드리지 않고, 비어 있을 때만 채운다.
+  const SEED_LINKS = [
+    { keyword: "김포시육아종합지원센터", url: "https://www.gpchildcare.or.kr/main/main.php?categoryid=05&menuid=07&groupid=11" },
+    { keyword: "가재울꿈어린이도서관", url: "https://booking.naver.com/booking/12/bizes/606721/items/4162880" },
+    { keyword: "국립생물자원관", url: "https://www.nibr.go.kr/" },
+    { keyword: "인천어린이과학관", url: "https://reserve.insiseol.or.kr/childsee/childSeeScheduleMonth.do?see_seq=1" },
+    { keyword: "국립항공박물관", url: "https://www.aviation.or.kr/" },
+    { keyword: "늘솔길", url: "https://www.namdong.go.kr/main/area/physical/farm.jsp" },
+    { keyword: "아이사랑꿈터", url: "https://www.kkumteo.or.kr/main/index.php" },
+    { keyword: "인천학생과학관", url: "https://science.ice.go.kr/" }
+  ];
+
+  function backfillSeedLinks(state) {
+    if (!state || !Array.isArray(state.outings)) return false;
+    let changed = false;
+    state.outings.forEach((o) => {
+      if (!o || (typeof o.bookingUrl === "string" && o.bookingUrl.trim())) return;
+      const name = String(o.name || "");
+      if (!name) return;
+      const hit = SEED_LINKS.find((m) => name.indexOf(m.keyword) >= 0);
+      if (!hit) return;
+      o.bookingUrl = hit.url;
+      o.updatedAt = Date.now();
+      changed = true;
+    });
+    return changed;
   }
 
   function normalizeOuting(o) {
@@ -1403,6 +1441,8 @@
       const hasAnything = normalized.outings.length || normalized.trips.length;
       // 사용자가 스스로 다 지운 경우엔 다시 채우지 않는다
       if (!hasAnything && parsed && parsed.clearedByUser) return normalized;
+      // 링크 없이 저장된 기본 장소는 예약·홈페이지 링크를 한 번만 채워 다시 저장한다.
+      if (backfillSeedLinks(normalized)) persist(normalized);
       return normalized;
     } catch (e) {
       return normalizeAll({});
@@ -2203,6 +2243,7 @@
         return;
       }
       const incoming = normalizeAll(parsed);
+      backfillSeedLinks(incoming);
       askConfirm(
         "백업을 불러올까요?",
         "은우 발자국 " + incoming.outings.filter((o) => o.status === "visited").length + "곳, 찜한 나들이 " +
